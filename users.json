@@ -1,0 +1,29 @@
+[
+  {
+    "id": "usr-alex-01",
+    "name": "Alex Rivera",
+    "email": "alex.rivera@careerai.io",
+    "passwordHash": "7515d0ac940437397e867659d5f3cf2a:3bde1be8df1c60e0e604b8fd6f5f0a5cf5157faf3888ce133bb2e7200c6c9eb3fd8ccfa1f97c0f6803355060429ab0dd8d482636cc6db3146ed215ca456649b6",
+    "roleTitle": "Senior Full-Stack & AI Engineer",
+    "avatarInitials": "AR",
+    "plan": "Pro"
+  },
+  {
+    "id": "usr-1797232417218",
+    "name": "Jordan Lee",
+    "email": "jordan.lee@example.com",
+    "passwordHash": "8dffa587cb04a599e3485bccfa3116ef:2a6685fafbc87fa35c80c8e8549cfdb0212909ebdbb5417cde474bb1f1ff8a0245e0db83017811ec3ff170aa52b8514373712e9b5bd498aba6f6663af8ff8a5b",
+    "roleTitle": "AI & Software Professional",
+    "avatarInitials": "JL",
+    "plan": "Pro"
+  },
+  {
+    "id": "usr-1797232641774",
+    "name": "karan sarkar",
+    "email": "karansarkar8193@gmail.com",
+    "passwordHash": "16db3b7cb9db5bef92685c38da00cf9e:93d7db1f95ea37d7ab835fe1082efc2aeb48dfd2dd655c2d33ae16a264e56c659b429fadb1f9814275442364db551d0cedcb3bc3f5e97e2c4cd3a54c68fa9698",
+    "roleTitle": "data analyis",
+    "avatarInitials": "KS",
+    "plan": "Pro"
+  }
+]
