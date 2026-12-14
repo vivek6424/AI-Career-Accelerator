@@ -939,7 +939,7 @@ Improved application load time by 25% through code splitting.`;
         <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
         <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••"></div>
         <button class="btn accent" style="width:100%" id="submitLogin">Log in</button>
-        <p class="small muted" style="margin-top:14px;">Demo mode — any email &amp; password works.</p>
+        <p class="small muted" style="margin-top:14px;">Register first, then log in with the same email and password.</p>
       ` : `
         <div class="field"><label>Full name</label><input type="text" id="regName" placeholder="Vivek Sharma"></div>
         <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
@@ -1588,21 +1588,26 @@ Improved application load time by 25% through code splitting.`;
             render();
         });
         const subLogin = document.getElementById('submitLogin');
-        if (subLogin) subLogin.onclick = () => {
+        if (subLogin) subLogin.onclick = async () => {
             const email = document.getElementById('loginEmail').value.trim();
             const pass = document.getElementById('loginPassword').value;
             if (!email || !pass) {
                 document.getElementById('authError').textContent = 'Enter an email and password.';
                 return;
             }
-            state.user.email = email;
-            state.user.name = state.user.name || email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            const key = email.toLowerCase();
+            const account = accounts[key];
+            if (!account || account.hash !== await hashPassword(key, pass)) {
+                document.getElementById('authError').textContent = account ? 'Wrong password.' : 'No account with this email. Register first.';
+                return;
+            }
+            switchUser(key, account);
             state.authed = true;
             notify('Welcome back! Logged in successfully.');
             go('dashboard');
         };
         const subReg = document.getElementById('submitRegister');
-        if (subReg) subReg.onclick = () => {
+        if (subReg) subReg.onclick = async () => {
             const name = document.getElementById('regName').value.trim();
             const email = document.getElementById('regEmail').value.trim();
             const pass = document.getElementById('regPassword').value;
@@ -1622,14 +1627,42 @@ Improved application load time by 25% through code splitting.`;
                 err.textContent = 'Passwords do not match.';
                 return;
             }
-            state.user.name = name;
-            state.user.email = email;
-            state.user.education.degree = edu;
-            state.user.education.gradYear = gy;
+            const key = email.toLowerCase();
+            if (accounts[key]) {
+                err.textContent = 'This email is already registered. Log in instead.';
+                return;
+            }
+            accounts[key] = { name, degree: edu, gradYear: gy, hash: await hashPassword(key, pass) };
+            saveAccounts();
+            state.user.email = ''; // start the new account with a clean profile
+            switchUser(key, accounts[key]);
             state.authed = true;
             notify('Account created — welcome to Waypoint!');
             go('profile');
         };
+    }
+
+    /* Accounts are kept in this browser only; passwords are stored as hashes. */
+    const freshState = JSON.stringify(state);
+    let accounts = {};
+    try { accounts = JSON.parse(localStorage.getItem('waypoint_accounts')) || {}; } catch (e) {}
+    function saveAccounts() {
+        try { localStorage.setItem('waypoint_accounts', JSON.stringify(accounts)); } catch (e) {}
+    }
+    async function hashPassword(email, pass) {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email + ':' + pass));
+        return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function switchUser(email, account) {
+        if (state.user.email === email) return;
+        const theme = state.theme;
+        Object.assign(state, JSON.parse(freshState)); // never show another user's data
+        interviewReport = null;
+        state.theme = theme;
+        state.user.name = account.name;
+        state.user.email = email;
+        state.user.education.degree = account.degree;
+        state.user.education.gradYear = account.gradYear;
     }
 
     function attachAppEvents() {
